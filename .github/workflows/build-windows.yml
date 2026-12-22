@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/build-windows.yml'
-      - 'TDS-Auto-Player-v0.3.0/**'
+      - 'TDS-Auto-macro.zip.b64'
   workflow_dispatch:
 
 permissions:
@@ -17,18 +17,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
+      - name: Restore uploaded source archive
+        shell: pwsh
+        run: |
+          $bytes = [Convert]::FromBase64String((Get-Content TDS-Auto-macro.zip.b64 -Raw))
+          [IO.File]::WriteAllBytes("TDS-Auto-macro.zip", $bytes)
+          Expand-Archive -Path TDS-Auto-macro.zip -DestinationPath source -Force
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
       - name: Install dependencies
-        run: python -m pip install --upgrade pip pyinstaller -r TDS-Auto-Player-v0.3.0/requirements.txt
-
+        run: python -m pip install --upgrade pip pyinstaller -r source/TDS-Auto-Player-v0.3.0/requirements.txt
       - name: Build EXE
-        run: pyinstaller --noconfirm --clean --onefile --windowed --name TDS-Auto-Player TDS-Auto-Player-v0.3.0/main.py
-
+        run: pyinstaller --noconfirm --clean --onefile --windowed --collect-all pynput --hidden-import pynput.keyboard._win32 --hidden-import pynput.mouse._win32 --name TDS-Auto-Player source/TDS-Auto-Player-v0.3.0/main.py
       - name: Upload EXE
         uses: actions/upload-artifact@v4
         with:
