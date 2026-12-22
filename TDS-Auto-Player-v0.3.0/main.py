@@ -31,7 +31,7 @@ QHeaderView::section { background:#30283e; padding:6px; border:0; }
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.db = Database(DB_PATH)
+        self.db = Database(DB_PATH, BUILTIN_MAPS)
         self.setWindowTitle("TDS Auto Player v0.3.0")
         self.resize(1120, 720)
         base = QWidget(); layout = QHBoxLayout(base)
